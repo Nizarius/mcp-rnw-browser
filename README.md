@@ -77,134 +77,203 @@ Add to your Cursor MCP settings (`~/.cursor/mcp.json` or Cursor Settings > MCP):
 ### Navigation
 
 #### `rnw_navigate`
-Navigate to a URL.
+Navigate to a URL. Creates a browser session if none exists.
 ```json
 { "url": "http://localhost:8081" }
 ```
+**Returns:** Page snapshot with all interactive elements.
 
 ### Screenshots & Snapshots
 
 #### `rnw_snapshot`
-Get a text snapshot of interactive elements on the page with their positions.
+Get a text snapshot of interactive elements on the page with their positions. Returns element tags, text content, testIDs, roles, positions, and center coordinates for clicking.
 ```json
+// No parameters required
 {}
 ```
+**Returns:** Text list of all interactive elements with their positions.
 
 #### `rnw_screenshot`
 Take a screenshot and return as a base64-encoded PNG image.
 ```json
-// Viewport screenshot
+// Viewport screenshot (default)
 {}
 
-// Full page screenshot
+// Full page screenshot (captures entire scrollable area)
 { "fullPage": true }
 
-// Element screenshot
+// Element screenshot (captures specific element)
 { "selector": "#my-component" }
 ```
+**Returns:** Base64-encoded PNG image that AI agents can view directly.
 
 ### Interactions
 
 #### `rnw_click`
-Click on an element using React Native Web compatible mouse events.
+Click on an element using React Native Web compatible mouse events (mousedown/mouseup).
 ```json
 // By CSS selector
 { "selector": "button.submit", "findBy": "css" }
 
-// By text content
+// By text content (partial match)
 { "selector": "Sign In", "findBy": "text" }
 
 // By testID (data-testid attribute)
 { "selector": "login-button", "findBy": "testid" }
 
-// By exact coordinates
+// By exact coordinates (useful when element detection fails)
 { "x": 500, "y": 300, "findBy": "coordinates" }
 ```
+**Returns:** Click coordinates and updated page snapshot.
 
 #### `rnw_type`
-Type text into an element.
+Type text into a focused element or find an element first and type into it.
 ```json
+// Type into currently focused element
+{ "text": "Hello World" }
+
+// Find element first, then type (clicks to focus)
+{ "text": "Hello World", "selector": "input", "findBy": "css" }
+
+// Type and press Enter (e.g., for search/submit)
 { "text": "Hello World", "selector": "input", "findBy": "css", "pressEnter": true }
 ```
+**Returns:** Confirmation of typed text.
 
 #### `rnw_scroll`
-Scroll the page.
+Scroll the page or a specific scrollable element.
 ```json
+// Scroll page down by 300 pixels
 { "direction": "down", "amount": 300 }
+
+// Scroll page up
+{ "direction": "up", "amount": 500 }
+
+// Scroll within a specific container
+{ "direction": "down", "amount": 200, "selector": ".scroll-container" }
 ```
+**Parameters:** `direction` (up/down/left/right), `amount` (pixels, default: 300), `selector` (optional).
+
+**Returns:** Updated page snapshot.
 
 #### `rnw_wait`
-Wait for time or element.
+Wait for a specified time or until an element appears on the page.
 ```json
+// Wait for 1 second (1000ms)
 { "time": 1000 }
-// or
+
+// Wait for element to appear (with 5s timeout)
 { "selector": "button.loaded", "findBy": "css" }
+
+// Wait for text to appear
+{ "selector": "Loading complete", "findBy": "text" }
 ```
+**Returns:** Confirmation when wait completes or error if timeout.
 
 #### `rnw_press_key`
-Press a keyboard key.
+Press a keyboard key. Useful for navigation, form submission, or triggering shortcuts.
 ```json
+// Press Enter
 { "key": "Enter" }
+
+// Press Escape
+{ "key": "Escape" }
+
+// Press arrow keys
+{ "key": "ArrowDown" }
+
+// Press Tab to move focus
+{ "key": "Tab" }
 ```
+**Common keys:** Enter, Escape, Tab, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Backspace, Delete, Space.
+
+**Returns:** Confirmation of key pressed.
 
 #### `rnw_evaluate`
-Execute JavaScript in the browser.
+Execute JavaScript in the browser context. Useful for debugging, reading state, or performing custom interactions.
 ```json
+// Get page title
 { "script": "document.title" }
+
+// Get current URL
+{ "script": "window.location.href" }
+
+// Read localStorage value
+{ "script": "localStorage.getItem('authToken')" }
+
+// Get element count
+{ "script": "document.querySelectorAll('button').length" }
+
+// Trigger custom action
+{ "script": "window.scrollTo(0, document.body.scrollHeight)" }
 ```
+**Returns:** JSON-stringified result of the script execution.
 
 ### Tab Management
 
 #### `rnw_tabs_list`
-List all open browser tabs.
+List all open browser tabs with their index, title, and URL.
 ```json
+// No parameters required
 {}
 ```
+**Returns:** List of all tabs showing index, active status, title, and URL.
 
 #### `rnw_tabs_new`
-Create a new browser tab.
+Create a new browser tab and optionally navigate to a URL. The new tab becomes the active tab.
 ```json
-// Empty new tab
+// Create empty new tab (about:blank)
 {}
 
-// New tab with URL
+// Create new tab and navigate to URL
 { "url": "http://localhost:8081/settings" }
 ```
+**Returns:** New tab index and page snapshot.
 
 #### `rnw_tabs_select`
-Switch to a specific tab by index (0-based).
+Switch to a specific tab by index (0-based). Use `rnw_tabs_list` to see available tabs.
 ```json
+// Switch to second tab
 { "index": 1 }
+
+// Switch to first tab
+{ "index": 0 }
 ```
+**Returns:** Snapshot of the selected tab's page.
 
 #### `rnw_tabs_close`
-Close a browser tab.
+Close a browser tab. If the closed tab was active, switches to the nearest remaining tab.
 ```json
-// Close current tab
+// Close current active tab
 {}
 
-// Close specific tab
+// Close specific tab by index
 { "index": 2 }
 ```
+**Returns:** Confirmation and snapshot of the new active tab.
 
 ### Session Management
 
 #### `rnw_session_status`
-Get current browser session status.
+Get current browser session status. Useful for checking if a session is active before performing actions.
 ```json
+// No parameters required
 {}
 ```
-Returns:
-- Whether browser is running
-- Number of open tabs
-- Current tab index and URL
-- Viewport size
+**Returns:**
+- `isRunning`: Whether browser is active
+- `tabCount`: Number of open tabs
+- `currentTabIndex`: Index of active tab
+- `currentUrl`: URL of active tab
+- `viewport`: Browser window dimensions (width x height)
 
 #### `rnw_close`
-Close the browser and end the session.
+Close the browser and end the session. All tabs are closed and resources are released.
 ```json
+// No parameters required
 {}
 ```
+**Returns:** Confirmation that browser session has ended.
 
 ## How It Works
 
