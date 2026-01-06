@@ -1,0 +1,29 @@
+# Source files (we publish compiled dist/)
+src/
+
+# Config files
+tsconfig.json
+cursor-mcp-config.json
+.gitignore
+
+# Test files
+test-*.js
+tests/
+__tests__/
+*.test.js
+*.spec.js
+
+# Development files
+.git/
+.github/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+

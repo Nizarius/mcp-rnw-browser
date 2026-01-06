@@ -1,0 +1,52 @@
+{
+  "name": "@nizarius/mcp-rnw-browser",
+  "version": "2.0.0",
+  "description": "MCP Browser Server optimized for React Native Web with multi-tab support, screenshots, and persistent sessions",
+  "author": "nizarius",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nizarius/mcp-rnw-browser.git"
+  },
+  "homepage": "https://github.com/nizarius/mcp-rnw-browser#readme",
+  "bugs": {
+    "url": "https://github.com/nizarius/mcp-rnw-browser/issues"
+  },
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "mcp-rnw-browser": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "npx tsx src/index.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "playwright": "^1.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "tsx": "^4.7.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "playwright",
+    "react-native-web",
+    "browser-automation",
+    "testing",
+    "ai-agent"
+  ]
+}
