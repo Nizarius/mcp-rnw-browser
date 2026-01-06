@@ -1,6 +1,6 @@
 {
   "name": "@nizarius/mcp-rnw-browser",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "MCP Browser Server optimized for React Native Web with multi-tab support, screenshots, and persistent sessions",
   "author": "nizarius",
   "license": "MIT",
